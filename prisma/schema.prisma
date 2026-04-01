@@ -1,0 +1,83 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  EDITOR
+  AUTHOR
+}
+
+enum ArticleStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+model User {
+  id              String    @id @default(cuid())
+  name            String
+  email           String    @unique
+  password_hash   String
+  role            UserRole  @default(AUTHOR)
+  bio             String?
+  profile_picture String?
+  social_links    Json?
+  created_at      DateTime  @default(now())
+  updated_at      DateTime  @updatedAt
+  articles        Article[]
+}
+
+model Article {
+  id                 String        @id @default(cuid())
+  title              String
+  slug               String        @unique
+  content            String
+  summary            String?
+  featured_image_url String?
+  author_id          String
+  category_id        String
+  status             ArticleStatus @default(DRAFT)
+  published_at       DateTime?
+  views_count        Int           @default(0)
+  created_at         DateTime      @default(now())
+  updated_at         DateTime      @updatedAt
+
+  author   User     @relation(fields: [author_id], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [category_id], references: [id], onDelete: Restrict)
+  comments Comment[]
+}
+
+model Category {
+  id          String    @id @default(cuid())
+  name        String
+  slug        String    @unique
+  description String?
+  icon_url    String?
+  created_at  DateTime  @default(now())
+  updated_at  DateTime  @updatedAt
+  articles    Article[]
+}
+
+model Comment {
+  id          String   @id @default(cuid())
+  article_id  String
+  user_name   String
+  email       String
+  comment_text String
+  is_approved Boolean  @default(false)
+  created_at  DateTime @default(now())
+
+  article Article @relation(fields: [article_id], references: [id], onDelete: Cascade)
+}
+
+model Subscriber {
+  id            String   @id @default(cuid())
+  email         String   @unique
+  is_active     Boolean  @default(true)
+  subscribed_at DateTime @default(now())
+}
