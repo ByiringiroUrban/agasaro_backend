@@ -1,4 +1,5 @@
 import swaggerJsdoc from "swagger-jsdoc";
+import path from "node:path";
 import { env } from "./env";
 
 export const swaggerSpec = swaggerJsdoc({
@@ -219,5 +220,9 @@ export const swaggerSpec = swaggerJsdoc({
       }
     }
   },
-  apis: ["./src/modules/**/*.ts"]
+  apis: [
+    path.join(process.cwd(), "src/modules/**/*.ts"),
+    path.join(process.cwd(), "src/modules/**/*.js"),
+    path.join(process.cwd(), "dist/modules/**/*.js")
+  ]
 });
