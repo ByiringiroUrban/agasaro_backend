@@ -23,7 +23,9 @@ app.get("/", (_req, res) => {
   });
 });
 
-app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use("/api-docs", swaggerUi.serveFiles(swaggerSpec));
+app.get("/api-docs", swaggerUi.setup(swaggerSpec));
+app.get("/api-docs/", swaggerUi.setup(swaggerSpec));
 app.use("/api/v1", apiRouter);
 
 app.use(notFoundHandler);
