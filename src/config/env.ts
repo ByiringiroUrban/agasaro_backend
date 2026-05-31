@@ -20,3 +20,6 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+
+/** Comma-separated CORS_ORIGIN values, e.g. http://localhost:3000,http://localhost:8080 */
+export const corsOrigins = env.CORS_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean);

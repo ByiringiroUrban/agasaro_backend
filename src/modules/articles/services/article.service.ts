@@ -32,18 +32,36 @@ export const createArticle = async (payload: CreateArticleInput) => {
   });
 };
 
+export const getArticleBySlug = async (slug: string) => {
+  const article = await prisma.article.findUnique({
+    where: { slug },
+    include: {
+      author: { select: { id: true, name: true, email: true, role: true, bio: true, profile_picture: true } },
+      category: true,
+      comments: { where: { is_approved: true }, orderBy: { created_at: "desc" } }
+    }
+  });
+
+  if (!article) throw new ApiError(404, "Article not found");
+  return article;
+};
+
 export const listArticles = async (params: {
   page: number;
   limit: number;
   search?: string;
   status?: ArticleStatus;
   category_id?: string;
+  category_slug?: string;
   author_id?: string;
+  is_featured?: boolean;
 }) => {
   const where = {
     ...(params.status ? { status: params.status } : {}),
     ...(params.category_id ? { category_id: params.category_id } : {}),
+    ...(params.category_slug ? { category: { slug: params.category_slug } } : {}),
     ...(params.author_id ? { author_id: params.author_id } : {}),
+    ...(params.is_featured !== undefined ? { is_featured: params.is_featured } : {}),
     ...(params.search
       ? {
           OR: [

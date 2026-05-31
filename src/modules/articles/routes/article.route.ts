@@ -7,6 +7,7 @@ import {
   createArticleController,
   deleteArticleController,
   getArticleByIdController,
+  getArticleBySlugController,
   listArticlesController,
   updateArticleController
 } from "../controllers/article.controller";
@@ -46,6 +47,8 @@ const articleRouter = Router();
  *         description: Paginated articles
  */
 articleRouter.get("/", listArticlesController);
+
+articleRouter.get("/slug/:slug", getArticleBySlugController);
 
 /**
  * @openapi
