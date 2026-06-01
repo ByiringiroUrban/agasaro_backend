@@ -12,7 +12,13 @@ export const listCategories = async (params: { page: number; limit: number; sear
     : {};
 
   const [items, total] = await Promise.all([
-    prisma.category.findMany({ where, orderBy: { created_at: "desc" }, skip: (params.page - 1) * params.limit, take: params.limit }),
+    prisma.category.findMany({
+      where,
+      orderBy: { created_at: "desc" },
+      skip: (params.page - 1) * params.limit,
+      take: params.limit,
+      include: { _count: { select: { articles: true } } }
+    }),
     prisma.category.count({ where })
   ]);
 
