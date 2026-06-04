@@ -23,6 +23,11 @@ enum ArticleContentType {
   VIDEO
 }
 
+enum AdPlacement {
+  ARTICLE_SIDEBAR
+  HOME_SECTION
+}
+
 model User {
   id              String    @id @default(cuid())
   name            String
@@ -88,4 +93,30 @@ model Subscriber {
   email         String   @unique
   is_active     Boolean  @default(true)
   subscribed_at DateTime @default(now())
+}
+
+model Donation {
+  id              String   @id @default(cuid())
+  amount          Int
+  currency        String   @default("RWF")
+  donor_name      String?
+  email           String?
+  phone           String?
+  payment_method  String?
+  status          String   @default("COMPLETED")
+  created_at      DateTime @default(now())
+}
+
+model Advertisement {
+  id          String      @id @default(cuid())
+  title       String
+  placement   AdPlacement @default(ARTICLE_SIDEBAR)
+  image_url   String?
+  link_url    String?
+  cta_title   String?
+  cta_text    String?
+  is_active   Boolean     @default(true)
+  sort_order  Int         @default(0)
+  created_at  DateTime    @default(now())
+  updated_at  DateTime    @updatedAt
 }

@@ -16,6 +16,7 @@ import {
   SEED_SUBSCRIBERS,
   type SeedAuthorKey
 } from "./seed-data";
+import { AdPlacement } from "@prisma/client";
 
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL
@@ -196,6 +197,38 @@ async function seedSubscribers() {
   }
 }
 
+async function seedAdvertisements() {
+  const existing = await prisma.advertisement.findFirst({
+    where: { title: "Default sidebar — Support Agasaro" }
+  });
+  if (!existing) {
+    await prisma.advertisement.create({
+      data: {
+        title: "Default sidebar — Support Agasaro",
+        placement: AdPlacement.ARTICLE_SIDEBAR,
+        image_url: "/images/fashion_portrait_1_1777045585038.png",
+        link_url: "https://www.youtube.com/@agasaromagazine2182",
+        cta_title: "Support Agasaro",
+        cta_text: "Join our premium membership for exclusive stories.",
+        is_active: true,
+        sort_order: 0
+      }
+    });
+  }
+}
+
+async function seedSampleDonations() {
+  const count = await prisma.donation.count();
+  if (count > 0) return;
+  await prisma.donation.createMany({
+    data: [
+      { amount: 5000, donor_name: "Jean Uwase", payment_method: "momo" },
+      { amount: 10000, donor_name: "Marie Claire", payment_method: "card" },
+      { amount: 2500, donor_name: "Anonymous", payment_method: "momo" }
+    ]
+  });
+}
+
 async function maybeReset() {
   if (process.env.SEED_RESET !== "true") return;
 
@@ -214,6 +247,8 @@ async function main() {
 
   await seedComments(articleIds);
   await seedSubscribers();
+  await seedAdvertisements();
+  await seedSampleDonations();
 
   const published = SEED_ARTICLES.filter((a) => a.status !== "DRAFT").length;
   const featured = SEED_ARTICLES.filter((a) => a.is_featured).length;
