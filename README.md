@@ -32,6 +32,22 @@
    - `npm run prisma:migrate -- --name init`
 4. Generate Prisma client (if needed):
    - `npm run prisma:generate`
+5. Seed test data (categories, users, articles, comments, subscribers):
+   - `npm run prisma:seed`
+   - Or: `npx prisma db seed`
+
+### Seed credentials (testing)
+
+| Email | Role | Password (default) |
+|-------|------|--------------------|
+| `admin@agasaro.rw` | SUPER_ADMIN | `AgasaroTest2024!` |
+| `emily.davis@agasaro.rw` | AUTHOR | same |
+| `john.doe@agasaro.rw` | AUTHOR | same |
+| `sarah.mitchell@agasaro.rw` | EDITOR | same |
+
+Override with `SEED_DEFAULT_PASSWORD` in `.env`. Set `SEED_RESET=true` to delete existing articles/comments before re-seeding.
+
+Edit article copy in `prisma/seed-data.ts`.
 
 ## Run
 - Development: `npm run dev`
